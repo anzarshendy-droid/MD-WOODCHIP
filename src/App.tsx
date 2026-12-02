@@ -6,14 +6,19 @@ import {
   FilePlus,
   FileSpreadsheet,
   Plus,
+  Share2,
 } from 'lucide-react';
 import { BuatNotaView } from './components/BuatNotaView';
 import { ConfirmModal } from './components/ConfirmModal';
+import { ImportSyncModal } from './components/ImportSyncModal';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { ReceiptModal } from './components/ReceiptModal';
 import { RekapanView } from './components/RekapanView';
 import { ReportsView } from './components/ReportsView';
 import { SalesForm } from './components/SalesForm';
 import { SalesTable } from './components/SalesTable';
+import { ShareAppModal } from './components/ShareAppModal';
 import {
   ActiveView,
   DateFilterPreset,
@@ -34,6 +39,7 @@ import {
   saveSalesToStorage,
 } from './utils/format';
 import { BRAND_LOGO_URL, exportSalesToPDF } from './utils/pdfExport';
+import { decodeSalesSharePayload } from './utils/shareLink';
 
 interface ToastState {
   message: string;
@@ -57,6 +63,8 @@ export default function App() {
   // Confirmation modal state
   const [deleteTarget, setDeleteTarget] = useState<SaleEntry | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState<boolean>(false);
+  const [shareModalOpen, setShareModalOpen] = useState<boolean>(false);
+  const [incomingSyncEntries, setIncomingSyncEntries] = useState<SaleEntry[] | null>(null);
 
   // Toast feedback
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -65,6 +73,14 @@ export default function App() {
   useEffect(() => {
     saveSalesToStorage(entries);
   }, [entries]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const decoded = decodeSalesSharePayload(window.location.hash);
+    if (decoded && decoded.length > 0) {
+      setIncomingSyncEntries(decoded);
+    }
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -282,6 +298,49 @@ export default function App() {
     showToast(`${normalized.length} transaksi berhasil dipulihkan dari backup.`);
   };
 
+  const clearUrlSyncHash = () => {
+    if (typeof window !== 'undefined' && window.location.hash.includes('sync=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
+  const handleMergeSyncEntries = (incoming: SaleEntry[]) => {
+    let addedCount = 0;
+    setEntries((prev) => {
+      const existingSignatures = new Set(
+        prev.map(
+          (item) =>
+            `${item.notaNo}|${item.tanggal}|${item.namaSupir.trim().toLowerCase()}|${item.total}`
+        )
+      );
+      const uniqueNew = incoming.filter((item) => {
+        const sig = `${item.notaNo}|${item.tanggal}|${item.namaSupir.trim().toLowerCase()}|${item.total}`;
+        return !existingSignatures.has(sig);
+      });
+      addedCount = uniqueNew.length;
+      return [...uniqueNew, ...prev];
+    });
+    setIncomingSyncEntries(null);
+    clearUrlSyncHash();
+    showToast(
+      addedCount > 0
+        ? `${addedCount} transaksi baru dari link berhasil digabungkan.`
+        : 'Semua transaksi dari link sudah ada di perangkat ini.'
+    );
+  };
+
+  const handleReplaceSyncEntries = (incoming: SaleEntry[]) => {
+    setEntries(incoming);
+    setIncomingSyncEntries(null);
+    clearUrlSyncHash();
+    showToast(`${incoming.length} transaksi dari link berhasil dimuat.`);
+  };
+
+  const handleDismissSyncEntries = () => {
+    setIncomingSyncEntries(null);
+    clearUrlSyncHash();
+  };
+
   const viewTitles: Record<ActiveView, string> = {
     ledger: 'Catat & Riwayat Penjualan',
     nota: 'Buat Nota Penjualan',
@@ -355,14 +414,26 @@ export default function App() {
                 </span>
               </a>
 
-              <button
-                type="button"
-                onClick={handleFocusNewEntry}
-                className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#0F3566] hover:bg-[#0B274D] rounded-xl transition-colors whitespace-nowrap shrink-0"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Catat Baru
-              </button>
+              <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+                <PWAInstallButton compact />
+                <button
+                  type="button"
+                  onClick={() => setShareModalOpen(true)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#0F3566] bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0"
+                  title="Bagikan link untuk dibuka di Laptop atau iPad"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Bagikan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleFocusNewEntry}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-[#0F3566] hover:bg-[#0B274D] rounded-xl transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Catat</span>
+                </button>
+              </div>
             </div>
 
             {/* Navigation Links */}
@@ -409,7 +480,16 @@ export default function App() {
               <h1 className="font-bold text-[#0F3566] truncate">{viewTitles[activeView]}</h1>
             </div>
 
-            <div className="hidden lg:flex items-center gap-3 shrink-0">
+            <div className="hidden lg:flex items-center gap-2.5 shrink-0">
+              <PWAInstallButton />
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F3566] bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-colors whitespace-nowrap shrink-0"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Bagikan Link</span>
+              </button>
               <button
                 type="button"
                 onClick={handleFocusNewEntry}
@@ -582,6 +662,26 @@ export default function App() {
         onConfirm={handleConfirmClearAll}
         onCancel={() => setConfirmClearAll(false)}
       />
+
+      {/* Share App Link & QR Modal */}
+      <ShareAppModal
+        open={shareModalOpen}
+        entries={entries}
+        onClose={() => setShareModalOpen(false)}
+        onNotify={showToast}
+      />
+
+      {/* Incoming Sync Data Modal */}
+      <ImportSyncModal
+        incomingEntries={incomingSyncEntries}
+        currentCount={entries.length}
+        onMerge={handleMergeSyncEntries}
+        onReplace={handleReplaceSyncEntries}
+        onDismiss={handleDismissSyncEntries}
+      />
+
+      {/* Offline Status Indicator */}
+      <OfflineIndicator />
 
       {/* Toast Notification */}
       {toast && (
