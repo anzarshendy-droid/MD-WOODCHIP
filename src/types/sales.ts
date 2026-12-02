@@ -1,4 +1,4 @@
-export type ActiveView = 'nota' | 'drive';
+export type ActiveView = 'nota';
 
 export type DateFilterPreset = 'all' | 'today' | 'month' | 'custom';
 
