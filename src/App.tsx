@@ -5,7 +5,6 @@ import { ImportSyncModal } from './components/ImportSyncModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SaleEntry } from './types/sales';
 import {
-  getTodayISO,
   loadSalesFromStorage,
   saveSalesToStorage,
 } from './utils/format';
@@ -72,34 +71,6 @@ export default function App() {
 
     return { recentDrivers: drivers, recentPlates: plates, driverPlateMap: map };
   }, [entries]);
-
-  const handleSaveNotaToHistory = (
-    items: {
-      notaNo: string;
-      tanggal: string;
-      namaSupir: string;
-      nomorPolisi: string;
-      kg: number;
-      harga: number;
-      total: number;
-    }[]
-  ) => {
-    const nowISO = new Date().toISOString();
-    const created: SaleEntry[] = items.map((item, idx) => ({
-      id: `sale-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-      notaNo: item.notaNo,
-      tanggal: item.tanggal || getTodayISO(),
-      namaSupir: item.namaSupir,
-      nomorPolisi: item.nomorPolisi,
-      kg: item.kg,
-      harga: item.harga,
-      total: item.total,
-      createdAt: nowISO,
-      updatedAt: nowISO,
-    }));
-    setEntries((prev) => [...created, ...prev]);
-    showToast(`${created.length} item nota berhasil disimpan ke riwayat.`);
-  };
 
   const clearUrlSyncHash = () => {
     if (typeof window !== 'undefined' && window.location.hash.includes('sync=')) {
@@ -181,7 +152,6 @@ export default function App() {
             recentDrivers={recentDrivers}
             recentPlates={recentPlates}
             driverPlateMap={driverPlateMap}
-            onSaveToHistory={handleSaveNotaToHistory}
             onNotify={showToast}
           />
         </main>

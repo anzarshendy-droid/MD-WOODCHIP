@@ -9,6 +9,7 @@ import {
   formatTon,
   getTodayISO,
 } from './format';
+import { saveDataUrlFile } from './nativeFileDownload';
 
 export const BRAND_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/783b6677-ed23-4b3f-8d8d-722f03eacf89_2a9e6e5d.jpeg`;
 
@@ -474,6 +475,8 @@ export async function exportCustomNotaToPDF(nota: {
   doc.setTextColor(15, 23, 42);
   doc.text('MD WOODCHIP', pageWidth - 45, nextY + 25, { align: 'center' });
 
-  doc.save(`Nota_${nota.notaNo}.pdf`);
+  const safeNotaNo = (nota.notaNo || 'Nota').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const dataUri = doc.output('datauristring');
+  await saveDataUrlFile(dataUri, `Nota_${safeNotaNo}.pdf`, `Nota ${nota.notaNo}`);
 }
 

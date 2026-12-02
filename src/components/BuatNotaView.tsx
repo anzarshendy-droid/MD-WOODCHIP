@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, FileText, Plus, Printer, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { ChevronDown, FileImage, FileText, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react';
 import { SaleEntry } from '../types/sales';
 import {
   formatNumberID,
@@ -9,6 +9,7 @@ import {
   getTodayISO,
   LAST_PRICE_KEY,
 } from '../utils/format';
+import { exportCustomNotaToJPG } from '../utils/jpgExport';
 import { BRAND_LOGO_URL, exportCustomNotaToPDF } from '../utils/pdfExport';
 
 interface DraftLine {
@@ -23,15 +24,6 @@ interface BuatNotaViewProps {
   recentDrivers: string[];
   recentPlates: string[];
   driverPlateMap: Record<string, string>;
-  onSaveToHistory: (items: {
-    notaNo: string;
-    tanggal: string;
-    namaSupir: string;
-    nomorPolisi: string;
-    kg: number;
-    harga: number;
-    total: number;
-  }[]) => void;
   onNotify: (message: string, type?: 'success' | 'error') => void;
 }
 
@@ -49,7 +41,6 @@ export const BuatNotaView: React.FC<BuatNotaViewProps> = ({
   recentDrivers,
   recentPlates,
   driverPlateMap,
-  onSaveToHistory,
   onNotify,
 }) => {
   const [tanggal, setTanggal] = useState<string>(getTodayISO());
@@ -189,10 +180,9 @@ export const BuatNotaView: React.FC<BuatNotaViewProps> = ({
     return true;
   };
 
-  const handleDownloadPDF = async () => {
-    if (!validateForExport()) return;
+  const buildExportPayload = () => {
     const validItems = computedItems.filter((item) => item.kg > 0 && item.harga > 0);
-    await exportCustomNotaToPDF({
+    return {
       notaNo: notaNo.trim() || generateNotaNumber(entries.length, tanggal),
       tanggal,
       kepada,
@@ -204,44 +194,21 @@ export const BuatNotaView: React.FC<BuatNotaViewProps> = ({
       items: validItems,
       subtotal: subtotalAmount,
       grandTotal,
-    });
-    onNotify(`Nota ${notaNo} berhasil diunduh sebagai PDF.`);
+    };
   };
 
-  const handleSaveToLedger = () => {
-    if (!namaSupir.trim()) {
-      onNotify('Isi nama supir sebelum menyimpan ke riwayat.', 'error');
-      return;
-    }
-    if (!nomorPolisi.trim()) {
-      onNotify('Isi nomor polisi sebelum menyimpan ke riwayat.', 'error');
-      return;
-    }
-    const validItems = computedItems.filter((item) => item.kg > 0 && item.harga > 0);
-    if (validItems.length === 0) {
-      onNotify('Isi berat (Kg) dan harga terlebih dahulu.', 'error');
-      return;
-    }
+  const handleDownloadPDF = async () => {
+    if (!validateForExport()) return;
+    const payload = buildExportPayload();
+    await exportCustomNotaToPDF(payload);
+    onNotify(`Nota ${payload.notaNo} berhasil diunduh sebagai PDF.`);
+  };
 
-    let remainingDiscount = potonganAmount;
-    onSaveToHistory(
-      validItems.map((item, idx) => {
-        const appliedDiscount = Math.min(item.subtotal, remainingDiscount);
-        remainingDiscount -= appliedDiscount;
-        return {
-          notaNo:
-            validItems.length === 1
-              ? notaNo.trim() || generateNotaNumber(entries.length, tanggal)
-              : `${notaNo.trim() || generateNotaNumber(entries.length, tanggal)}-${idx + 1}`,
-          tanggal,
-          namaSupir: namaSupir.trim(),
-          nomorPolisi: nomorPolisi.trim().toUpperCase(),
-          kg: item.kg,
-          harga: item.harga,
-          total: Math.max(0, item.subtotal - appliedDiscount),
-        };
-      })
-    );
+  const handleDownloadJPG = async () => {
+    if (!validateForExport()) return;
+    const payload = buildExportPayload();
+    await exportCustomNotaToJPG(payload);
+    onNotify(`Nota ${payload.notaNo} berhasil diunduh sebagai JPG.`);
   };
 
   return (
@@ -592,37 +559,34 @@ export const BuatNotaView: React.FC<BuatNotaViewProps> = ({
         </div>
 
         {/* Action Buttons */}
-        <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:justify-between">
+        <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:justify-end">
           <button
             type="button"
-            onClick={handleSaveToLedger}
-            className="col-span-2 sm:col-span-1 order-3 sm:order-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 py-2 text-xs font-medium text-[#0F3566] bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0"
+            onClick={() => {
+              if (!validateForExport()) return;
+              window.print();
+            }}
+            className="col-span-2 sm:col-span-1 order-3 sm:order-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 sm:px-4 py-2 text-xs font-semibold text-[#0F3566] bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0"
           >
-            <Save className="w-3.5 h-3.5" />
-            Simpan ke Riwayat
+            <Printer className="w-3.5 h-3.5" />
+            Cetak Nota
           </button>
-
-          <div className="contents sm:flex sm:items-center sm:gap-2 sm:order-2">
-            <button
-              type="button"
-              onClick={() => {
-                if (!validateForExport()) return;
-                window.print();
-              }}
-              className="order-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-[#0F3566] hover:bg-[#0B274D] rounded-xl transition-colors whitespace-nowrap shrink-0"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Cetak Nota
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadPDF}
-              className="order-2 inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-[#3D7B2B] hover:bg-[#316322] rounded-xl transition-colors whitespace-nowrap shrink-0"
-            >
-              <FileText className="w-3.5 h-3.5" />
-              Unduh PDF
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => void handleDownloadJPG()}
+            className="order-1 sm:order-2 inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-[#0F3566] hover:bg-[#0B274D] rounded-xl transition-colors whitespace-nowrap shrink-0"
+          >
+            <FileImage className="w-3.5 h-3.5" />
+            Unduh JPG
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleDownloadPDF()}
+            className="order-2 sm:order-3 inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[40px] px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-[#3D7B2B] hover:bg-[#316322] rounded-xl transition-colors whitespace-nowrap shrink-0"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Unduh PDF
+          </button>
         </div>
       </section>
 
