@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Check,
+  Cloud,
   Copy,
   Laptop,
   MessageCircle,
@@ -17,6 +18,7 @@ import { encodeSalesSharePayload, getShareableAppUrl } from '../utils/shareLink'
 interface ShareAppModalProps {
   open: boolean;
   entries: SaleEntry[];
+  cloudUserEmail?: string | null;
   onClose: () => void;
   onNotify: (message: string, type?: 'success' | 'error') => void;
 }
@@ -24,6 +26,7 @@ interface ShareAppModalProps {
 export const ShareAppModal: React.FC<ShareAppModalProps> = ({
   open,
   entries,
+  cloudUserEmail,
   onClose,
   onNotify,
 }) => {
@@ -138,6 +141,21 @@ export const ShareAppModal: React.FC<ShareAppModalProps> = ({
               <p className="text-[10px] text-slate-500">Safari Layar Utama</p>
             </div>
           </div>
+
+          {/* Google Drive Info */}
+          {cloudUserEmail && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex items-start gap-2.5">
+              <Cloud className="w-4 h-4 text-[#3D7B2B] shrink-0 mt-0.5" />
+              <div className="text-[11px] text-emerald-950 leading-relaxed">
+                <p className="font-semibold">Penyimpanan Google Drive Aktif</p>
+                <p className="mt-0.5 text-emerald-800">
+                  Buka link ini di Laptop atau iPad lalu hubungkan akun Google{' '}
+                  <strong>{cloudUserEmail}</strong> di menu <strong>Google Drive</strong> untuk
+                  membuka dan menyimpan seluruh data penjualan Anda.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Toggle Include Sales Data */}
           <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 flex items-start justify-between gap-3">

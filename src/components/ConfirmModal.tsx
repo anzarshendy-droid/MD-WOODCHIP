@@ -6,6 +6,7 @@ interface ConfirmModalProps {
   title: string;
   description: string;
   confirmLabel: string;
+  variant?: 'danger' | 'primary';
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -15,6 +16,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   title,
   description,
   confirmLabel,
+  variant = 'danger',
   onConfirm,
   onCancel,
 }) => {
@@ -29,6 +31,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   if (!open) return null;
 
+  const isPrimary = variant === 'primary';
+
   return (
     <div
       role="dialog"
@@ -42,7 +46,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-red-700 shrink-0">
+          <div
+            className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
+              isPrimary
+                ? 'bg-emerald-50 border-emerald-200 text-[#3D7B2B]'
+                : 'bg-red-50 border-red-200 text-red-700'
+            }`}
+          >
             <AlertTriangle className="w-4 h-4" />
           </div>
           <div>
@@ -62,7 +72,11 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             type="button"
             onClick={onConfirm}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+            className={`px-3.5 py-2 text-xs font-semibold text-white rounded-lg transition-colors ${
+              isPrimary
+                ? 'bg-[#3D7B2B] hover:bg-[#316322]'
+                : 'bg-red-600 hover:bg-red-700'
+            }`}
           >
             {confirmLabel}
           </button>

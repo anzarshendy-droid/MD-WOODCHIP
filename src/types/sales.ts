@@ -1,4 +1,4 @@
-export type ActiveView = 'ledger' | 'nota' | 'rekapan' | 'reports';
+export type ActiveView = 'nota' | 'drive';
 
 export type DateFilterPreset = 'all' | 'today' | 'month' | 'custom';
 

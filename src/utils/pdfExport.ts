@@ -10,8 +10,7 @@ import {
   getTodayISO,
 } from './format';
 
-export const BRAND_LOGO_URL =
-  '/assets/aistudio/783b6677-ed23-4b3f-8d8d-722f03eacf89_2a9e6e5d.jpeg';
+export const BRAND_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/783b6677-ed23-4b3f-8d8d-722f03eacf89_2a9e6e5d.jpeg`;
 
 const NAVY_RGB: [number, number, number] = [15, 53, 102]; // #0F3566
 const GREEN_RGB: [number, number, number] = [61, 123, 43]; // #3D7B2B
