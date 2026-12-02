@@ -1,0 +1,6 @@
+{
+  "name": "MD WOOD CHIPER",
+  "description": "Aplikasi pencatatan dan manajemen penjualan serbuk kayu MD WOOD CHIPER dengan input tanggal, nama supir, berat kg, harga, dan total.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
