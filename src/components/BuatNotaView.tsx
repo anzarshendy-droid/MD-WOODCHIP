@@ -644,14 +644,12 @@ export const BuatNotaView: React.FC<BuatNotaViewProps> = ({
               className="h-11 sm:h-14 w-auto object-contain shrink-0"
             />
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-[#0F3566]">
-                MD WOODCHIP
+              <h3 className="font-display italic text-lg sm:text-xl font-extrabold tracking-wide leading-none whitespace-nowrap">
+                <span className="text-[#0F3566]">MD</span>{' '}
+                <span className="text-[#3D7B2B]">WOODCHIP</span>
               </h3>
-              <p className="text-[11px] sm:text-xs font-semibold text-[#3D7B2B]">
-                NOTA PENJUALAN SERBUK KAYU
-              </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                Solusi Biomassa &amp; Energi Berkelanjutan
+              <p className="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug">
+                Jl. Sindangsari, Kec.Cimerak, Kab.Pangandaran, Jawa Barat 46935
               </p>
             </div>
           </div>

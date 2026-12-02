@@ -162,11 +162,12 @@ export default function App() {
                 className="h-8 sm:h-9 w-auto object-contain rounded-lg shrink-0"
               />
               <div className="leading-tight min-w-0">
-                <span className="block font-display text-xs sm:text-sm font-extrabold tracking-tight text-[#0F3566] whitespace-nowrap">
-                  MD WOODCHIP
+                <span className="block font-display italic text-sm sm:text-base font-extrabold tracking-wide whitespace-nowrap">
+                  <span className="text-[#0F3566]">MD</span>{' '}
+                  <span className="text-[#3D7B2B]">WOODCHIP</span>
                 </span>
-                <span className="block text-[10px] sm:text-[11px] font-medium text-slate-500 whitespace-nowrap">
-                  Pembuatan Nota Penjualan
+                <span className="hidden sm:block text-[11px] font-medium text-slate-500 truncate">
+                  Jl. Sindangsari, Kec.Cimerak, Kab.Pangandaran, Jawa Barat 46935
                 </span>
               </div>
             </a>

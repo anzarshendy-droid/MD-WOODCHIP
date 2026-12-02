@@ -349,20 +349,23 @@ export async function exportCustomNotaToPDF(nota: {
     headerTextX = 14 + logoW + 6;
   }
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(15);
+  doc.setFont('helvetica', 'boldoblique');
+  doc.setFontSize(17);
   doc.setTextColor(...NAVY_RGB);
-  doc.text('MD WOODCHIP', headerTextX, 18);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
+  doc.text('MD ', headerTextX, 20);
+  const mdWidth = doc.getTextWidth('MD ');
   doc.setTextColor(...GREEN_RGB);
-  doc.text('NOTA PENJUALAN SERBUK KAYU', headerTextX, 24);
+  doc.text('WOODCHIP', headerTextX + mdWidth, 20);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text('Solusi Biomassa & Energi Berkelanjutan', headerTextX, 29);
+  doc.setTextColor(71, 85, 105);
+  doc.text(
+    'Jl. Sindangsari, Kec.Cimerak, Kab.Pangandaran, Jawa Barat 46935',
+    headerTextX,
+    26,
+    { maxWidth: pageWidth - headerTextX - 58 }
+  );
 
   // Right side Nota metadata
   doc.setFont('helvetica', 'bold');
