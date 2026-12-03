@@ -2,7 +2,6 @@
   "appId": "com.mdwoodchip.nota",
   "appName": "MD WOODCHIP",
   "webDir": "dist",
-  "bundledWebRuntime": false,
   "android": {
     "allowMixedContent": true
   }
