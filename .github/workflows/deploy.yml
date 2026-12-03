@@ -8,12 +8,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-apk:
     name: Build Android APK
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,13 +29,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
-      - name: Build web assets for APK
+      - name: Build web bundle for APK
         run: npm run build
 
       - name: Setup Capacitor Android
@@ -59,12 +56,18 @@ jobs:
               for density in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
                 dir="android/app/src/main/res/$density"
                 if [ -d "$dir" ]; then
-                  "$RESIZE_CMD" public/pwa-512x512.png -resize 192x192 "$dir/ic_launcher.png"
-                  "$RESIZE_CMD" public/pwa-512x512.png -resize 192x192 "$dir/ic_launcher_round.png"
-                  "$RESIZE_CMD" public/pwa-512x512.png -resize 432x432 "$dir/ic_launcher_foreground.png"
+                  "$RESIZE_CMD" public/pwa-512x512.png -resize 192x192 "$dir/ic_launcher.png" || true
+                  "$RESIZE_CMD" public/pwa-512x512.png -resize 192x192 "$dir/ic_launcher_round.png" || true
+                  "$RESIZE_CMD" public/pwa-512x512.png -resize 432x432 "$dir/ic_launcher_foreground.png" || true
                 fi
               done
             fi
+          fi
+
+      - name: Accept Android SDK Licenses
+        run: |
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           fi
 
       - name: Build Debug APK
@@ -80,12 +83,3 @@ jobs:
           name: MD-WOODCHIP-APK
           path: MD-WOODCHIP.apk
           if-no-files-found: error
-
-      - name: Publish APK to GitHub Release
-        uses: softprops/action-gh-release@v2
-        continue-on-error: true
-        with:
-          tag_name: latest
-          name: MD WOODCHIP Android (.apk)
-          body: Unduh file **MD-WOODCHIP.apk** di bawah ini untuk menginstal aplikasi di Android.
-          files: MD-WOODCHIP.apk
